@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111211"><title>The Forgotten Garden / Dumper Neural</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111211;color:#e8e8e2;font:15px/1.5 Arial,sans-serif}main,header,footer{max-width:1480px;margin:auto;padding:16px clamp(16px,4vw,54px)}header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;font:12px monospace;border-bottom:1px solid #535650}header a,footer a{color:inherit}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-family:Arial;letter-spacing:-.04em}.brand svg{width:30px;height:30px}main{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.1fr);gap:30px;align-items:start}h1{font-size:clamp(38px,5.3vw,82px);line-height:.87;letter-spacing:-.075em;margin:18px 0}h1 span{color:#a9aaa4}small,.eyebrow{font:12px/1.5 monospace;color:#babcb5;letter-spacing:.04em}label{display:block;margin:12px 0}button,select,input{font:inherit;color:inherit;background:#242722;border:1px solid #74786c;padding:11px;min-height:44px}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #83aaff;outline-offset:2px}select,input{width:100%;display:block;margin-top:4px}select{border-left:4px solid #387bff}#primary,#submit{background:#e8e8e2;color:#111211;font-weight:bold;width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}.row button{flex:1}.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#55584f;margin:16px 0}.stats div{padding:10px;background:#171916;font:12px monospace}.stats strong{display:block;font:bold 23px Arial;color:#eee}.garden{position:relative;background:#cbcdb8;overflow:hidden;aspect-ratio: 800/620;border:1px solid #8f9587}.garden>svg,.garden canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.garden canvas{z-index:1}.plot{position:absolute;z-index:2;width:18%;height:23%;padding:0;transform:translate(-50%,-50%);border:1px solid transparent;background:transparent;color:#202920;display:flex;align-items:end;justify-content:center;min-height:44px}.plot span{background:#f0ecdb;padding:2px 4px;font: bold 11px monospace;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.plot svg{position:absolute;width:82%;height:82%;top:0;left:9%;filter:drop-shadow(2px 4px 0 #26342222)}.plot.restored svg{filter:none}.plot:not(.restored) svg{opacity:.54;filter:saturate(.4)}.plot.available span{border-top:2px solid #387bff}.plot.selected{border:2px solid #387bff;background:#e8e8e22b}.plot:disabled{opacity:.28}.plot.locked{visibility:hidden}.plot.restored span{border-bottom:3px solid #647c42}.caption{background:#d8d8ce;color:#111211;padding:12px 15px;border-bottom:4px solid #387bff}.caption h2{font-size:clamp(18px,3vw,27px);line-height:1;margin:5px 0 8px;letter-spacing:-.04em}.caption p{margin:4px 0}#studyName{font-size:24px;font-weight:bold}#question label{font:12px monospace}#question input{font:17px Arial}#feedback{min-height:2em;color:#d4d8bc}#phase{color:#8db1ff;font:12px monospace}#restoration{height:4px;background:#343932}#fill{height:100%;background:#a0b66e;transition:width .4s}#scene[data-paused="true"]{filter:brightness(.65)}[hidden]{display:none!important}footer{border-bottom:0;border-top:1px solid #535650;margin-top:20px} .restoration-sprigs{opacity:0;transition:opacity 1s}.restoration-sprigs.bloom{opacity:1}#light{transition:fill .9s}
+@media(max-width:800px){main{display:flex;flex-direction:column;gap:14px}main>section{width:100%}body.play #visual{order:-1}body.play h1,body.play #tag{display:none}h1{font-size:48px}.garden{aspect-ratio:800/590}.plot span{font-size:9px}.stats{margin:8px 0}.caption{padding:10px}header,footer{font-size:10px}body.play main{padding-top:8px}body.play #feedback{min-height:0}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#e8e8e2" d="M2 2H15L38 25V38H25L2 15ZM25 2H38V15L15 38H2V25L13 14L20 21L9 32H12L32 12V9L25 16L18 9Z"/></svg>DUMPER / NEURAL</div><a href="index.html">↖ Return to menu</a></header>
+<main><section><small id="tag">04 / ASSOCIATIVE MEMORY</small><h1>THE FORGOTTEN <span>GARDEN</span></h1>
+<div id="setup"><p>Explore the conservatory. Learn the fictional curator names and seals attached to its specimens. Recall them later to bring the garden back to life.</p>
+<label>Mode<select id="mode"><option value="standard">Standard Training</option><option value="endless">Endless Challenge</option><option value="relaxed">Relaxed Practice</option><option value="daily">Daily Review</option></select></label>
+<label>Difficulty<select id="level"><option value="4">Easy · 4 associations</option><option value="8">Medium · 8 associations</option><option value="12">Hard · 12 associations</option><option value="20">Extremely Hard · 20 associations</option></select></label><p id="overview"></p></div>
+<div class="eyebrow" id="phase" aria-live="polite">READY</div><p id="instruction"></p>
+<div id="question" hidden><form id="answer"><label>Curator name<input id="name" required autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30"></label><label id="sealLabel">Seal<select id="seal"><option value="">Choose a seal</option><option>Circle</option><option>Diamond</option><option>Star</option><option>Triangle</option><option>Wave</option></select></label><button id="submit">Submit recall</button></form><button id="reveal">I don't remember</button></div>
+<p id="feedback" aria-live="polite"></p><button id="primary">Begin</button>
+<div class="row" id="controls" hidden><button id="pause">Pause</button><button id="restart">Restart</button><button id="settings">Setup</button></div>
+<div class="stats"><div>Recall accuracy<strong id="accuracy">—</strong></div><div>Session score<strong id="score">0</strong></div><div>Personal best<strong id="best">0</strong></div><div>Restored<strong id="restored">0/40</strong></div><div>Due today<strong id="due">0</strong></div><div>All-time recall<strong id="lifetime">—</strong></div><div>Learned<strong id="learned">0</strong></div><div>Review progress<strong id="progress">—</strong></div></div>
+<small id="storage" role="status"></small></section>
+<section id="visual"><div class="row"><small id="wing">WEST CONSERVATORY</small><div class="row"><button id="prev" aria-label="Previous garden wing">←</button><button id="next" aria-label="Next garden wing">→</button></div></div>
+<div class="garden" id="scene" data-paused="false">
+<svg viewBox="0 0 800 620" aria-hidden="true"><defs>
+<pattern id="glass" width="37" height="44" patternUnits="userSpaceOnUse"><rect width="37" height="44" fill="#dce3d2"/><path d="M0 0H37V44" fill="none" stroke="#9cae99" stroke-width="2"/><path d="M8 3L3 12M32 20L22 40" stroke="#eff2e7" opacity=".7"/></pattern>
+<pattern id="stone" width="80" height="38" patternUnits="userSpaceOnUse"><rect width="80" height="38" fill="#c6c4b4"/><path d="M0 0H80M40 0V19M0 19H80M0 19V38" stroke="#a6a494" fill="none"/></pattern>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#adc2c3"/><stop offset="1" stop-color="#f0e2c2"/></linearGradient>
+<linearGradient id="soil" x2="0" y2="1"><stop stop-color="#526348"/><stop offset="1" stop-color="#87896a"/></linearGradient>
+</defs><rect width="800" height="620" fill="url(#sky)"/><path d="M0 145Q70 55 155 121T300 115T470 125T650 102T800 123V230H0Z" fill="#7f9883"/>
+<path d="M45 210V115L145 38H655L755 115V210Z" fill="url(#glass)" stroke="#40534d" stroke-width="5"/>
+<path d="M280 210V91Q280 25 400 18Q520 25 520 91V210Z" fill="url(#glass)" stroke="#40534d" stroke-width="6"/>
+<g fill="none" stroke="#40534d" stroke-width="4"><path d="M45 115H280M520 115H755M45 168H755M100 77V210M160 38V210M220 38V210M580 38V210M640 38V210M700 77V210M280 91H520M320 45V210M360 23V210M400 18V210M440 23V210M480 45V210"/><path d="M145 38L45 210M655 38L755 210" opacity=".55"/></g>
+<path d="M365 210V134Q400 85 435 134V210Z" fill="#52695b" stroke="#33433a" stroke-width="4"/><path d="M400 111V210M365 160H435" stroke="#c1d5c3" stroke-width="3"/>
+<path d="M0 214H800V620H0Z" fill="url(#stone)"/><path d="M20 234H780V420H20ZM20 442H780V600H20Z" fill="url(#soil)" stroke="#8d9875" stroke-width="6"/><path d="M0 420H800V442H0Z" fill="#e0dccd"/><path d="M390 214H410V620H390Z" fill="#e0dccd" opacity=".65"/>
+<g id="sprigs" fill="#81984f" class="restoration-sprigs"><path d="M0 230Q10 160 28 188L20 230Q48 171 65 214L58 230ZM800 230Q780 150 765 195L777 230Q745 170 730 215L745 230ZM0 620Q30 550 50 593L45 620Q72 570 87 620ZM800 620Q768 550 750 593L755 620Q720 570 705 620Z"/><g fill="#ecce8b"><circle cx="28" cy="188" r="7"/><circle cx="765" cy="195" r="7"/><circle cx="50" cy="593" r="7"/><circle cx="750" cy="593" r="7"/></g></g>
+<rect id="light" x="0" y="0" width="800" height="620" fill="#c6bc8b" opacity=".09"/>
+</svg><canvas id="life" width="800" height="620" aria-hidden="true"></canvas><div id="plots"></div></div>
+<div id="restoration"><div id="fill"></div></div><div class="caption"><small id="objectIndex" style="color:#555">CONSERVATORY ARCHIVE</small><h2 id="objectTitle">Choose a specimen</h2><p id="studyName"></p><p id="reviewDate"></p></div>
+</section></main><footer><span>A Dumper Network Creation / Founder: Sharique</span><span>Retrieval practice · Spaced review</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DAY=86400000,INTERVALS=[1,3,7,14,30],KEY='dn.garden.v1';
+const objects=['Rose','Lily','Stone fountain','Cypress','Marigold','Iris','Fern','Sundial','Lotus','Magnolia','Orchid','Maple','Stone lantern','Dahlia','Lavender','Willow','Tulip','Water basin','Peony','Holly','Camellia','Pine','Heron statue','Poppy','Jasmine','Birch','Stone urn','Bluebell','Clematis','Oak','Azalea','Cedar','Moon statue','Aster','Lilac','Juniper','Narcissus','Tiered fountain','Hydrangea','Yew'];
+const names=['Atlas','Ember','Cove','Opal','Sable','Lyra','Reed','Vale','Amber','Rune','Echo','Moss','Pearl','Flint','Lumen','Hazel','Coral','Dune','Nova','Ash','Fable','Wren','Onyx','Tide','Lark','Ivory','Gale','Silk','Sage','Dawn','Aster','Rook','Cedar','Mist','Quartz','Sol','Frost','Briar','Kite','Fern'];
+const seals=['Circle','Diamond','Star','Triangle','Wave'];
+const catalog=objects.map((object,id)=>({id,object,name:names[id],seal:seals[(id*3+Math.floor(id/5))%5],kind:/fountain|basin/.test(object)?'water':/stone|statue|sundial/i.test(object)?'stone':/cypress|magnolia|maple|willow|holly|pine|birch|oak|cedar|juniper|yew/i.test(object)?'tree':'flower'}));
+function fresh(){return {version:1,items:{},bests:{},restored:{}}}
+function valid(data){return data&&data.version===1&&data.items&&data.bests&&data.restored}
+function read(storage){try{const data=JSON.parse(storage.getItem(KEY));return valid(data)?data:fresh()}catch{return fresh()}}
+function itemKey(level,id,paired){return level+':'+id+':'+(paired?'pair':'name')}
+function getItem(data,level,id,paired){return data.items[itemKey(level,id,paired)]}
+function review(data,level,id,paired,correct,now){
+ const key=itemKey(level,id,paired),old=data.items[key]||{stage:-1,attempts:0,hits:0};
+ const early=correct&&old.due>now;
+ const stage=correct?(early?old.stage:Math.min(4,old.stage+1)):0;
+ const next={stage,attempts:old.attempts+1,hits:old.hits+(correct?1:0),last:now,due:early?old.due:now+INTERVALS[stage]*DAY,errors:correct?0:(old.errors||0)+1};
+ data.items[key]=next;if(correct)data.restored[id]=true;return next;
+}
+function dueItems(data,level,now){return Object.entries(data.items).filter(([k,v])=>k.startsWith(level+':')&&v.due<=now).map(([k,v])=>({id:Number(k.split(':')[1]),paired:k.endsWith(':pair'),due:v.due,errors:v.errors||0})).sort((a,b)=>b.errors-a.errors||a.due-b.due)}
+function shuffle(list,rng=Math.random){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function batch(data,level,mode,stage,now,rng=Math.random){
+ const n=mode==='endless'?Math.min(20,level+2*(stage-1)):level,paired=level===20||mode==='endless'&&stage>=2;
+ if(mode==='daily')return dueItems(data,level,now).slice(0,n);
+ const pool=catalog.map(({id})=>({id,paired}));
+ // Reserve room for both overdue/weak items and unseen associations.
+ const weak=pool.filter(x=>{const v=getItem(data,level,x.id,paired);return v&&(v.errors||v.due<=now)}).sort((a,b)=>(getItem(data,level,b.id,paired).errors||0)-(getItem(data,level,a.id,paired).errors||0));
+ const unseen=shuffle(pool.filter(x=>!getItem(data,level,x.id,paired)),rng);
+ const first=weak.slice(0,Math.max(1,Math.ceil(n/2))),chosen=[...first,...unseen.slice(0,n-first.length)];
+ return [...chosen,...shuffle(pool.filter(x=>!chosen.some(y=>y.id===x.id)),rng)].slice(0,n)
+}
+function normal(s){return String(s).trim().toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'')}
+function matches(entry,name,seal){const c=catalog[entry.id];return normal(name)===normal(c.name)&&(!entry.paired||seal===c.seal)}
+function bestKey(level,mode){return level+':'+mode}
+function record(data,level,mode,score){const k=bestKey(level,mode);data.bests[k]=Math.max(data.bests[k]||0,score);return data.bests[k]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));$('storage').textContent='Progress saved locally.'}catch{$('storage').textContent='Storage unavailable. Progress may be lost when you close this page.'}}
+let data;try{data=read(localStorage)}catch{data=fresh()}
+let level=4,mode='standard',stage=1,phase='ready',paused=false,wing=0,selected=null,entries=[],visited=new Set(),queue=[],retried=new Set(),current=null,attempts=0,hits=0,score=0,feedback='';
+const wings=['WEST CONSERVATORY','NORTH ORANGERY','EAST COURTYARD','SOUTH GLASSHOUSE'];
+function art(c){
+ const hue=['#b65f55','#b8a4ca','#e0bc70','#d4d9b6','#8fa9cf'][c.id%5];
+ if(c.kind==='water')return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="83" rx="43" ry="12" fill="#c5c6b6" stroke="#777f78" stroke-width="3"/><ellipse cx="50" cy="80" rx="34" ry="8" fill="#7ca9ad"/><path d="M44 78V55H34L30 48H70L66 55H56V78" fill="#b7bcad" stroke="#747b73" stroke-width="2"/><path d="M50 48Q30 8 18 66M50 48Q70 8 82 66M50 48V22" fill="none" stroke="#e6f6f3" stroke-width="3"/></svg>';
+ if(c.kind==='tree')return '<svg viewBox="0 0 100 100"><path d="M45 90L46 40L28 25L49 44L70 21L53 48L56 90Z" fill="#64513e"/><g fill="#466b49"><ellipse cx="50" cy="30" rx="39" ry="25"/><ellipse cx="26" cy="48" rx="21" ry="18"/><ellipse cx="74" cy="48" rx="21" ry="18"/></g><g fill="#82985a"><ellipse cx="42" cy="19" rx="23" ry="14"/><ellipse cx="72" cy="34" rx="17" ry="13"/><ellipse cx="22" cy="40" rx="12" ry="9"/></g></svg>';
+ if(c.kind==='stone')return '<svg viewBox="0 0 100 100"><path d="M22 88H78V96H22ZM32 78H68V88H32ZM43 35H57V78H43Z" fill="#b9bcaa" stroke="#777b71" stroke-width="2"/><path d="M28 34L50 12L72 34L64 42H36Z" fill="#d7d5c1" stroke="#747b70" stroke-width="2"/><circle cx="50" cy="27" r="5" fill="#606b60"/></svg>';
+ let petals='';const petalCount=5+c.id%5;for(let i=0;i<petalCount;i++)petals+='<ellipse cx="0" cy="-11" rx="7" ry="12" transform="rotate('+i*360/petalCount+')" fill="'+hue+'" stroke="#725d52" stroke-width=".6"/>';
+ return '<svg viewBox="0 0 100 100"><g stroke="#4e7247" stroke-width="4" fill="none"><path d="M50 89Q45 55 52 30M50 90L25 54M50 90L76 52"/></g><g fill="#6c8b4d"><path d="M46 75Q18 80 15 61Q37 62 46 75ZM55 70Q76 78 83 60Q62 58 55 70Z"/></g><g transform="translate(52 29)">'+petals+'<circle r="7" fill="#e8cb76"/></g><circle cx="25" cy="53" r="10" fill="'+hue+'"/><circle cx="76" cy="52" r="10" fill="'+hue+'"/></svg>'
+}
+function itemDate(entry){const v=getItem(data,level,entry.id,entry.paired);return v?(v.stage<0?'Ready for first recall':'Next review '+new Date(v.due).toLocaleDateString()):'Not yet studied'}
+function renderMap(){
+ $('plots').replaceChildren();$('wing').textContent=wings[wing];$('prev').disabled=paused||['recall','review'].includes(phase)||wing===0;$('next').disabled=paused||['recall','review'].includes(phase)||wing===3;
+ for(let i=0;i<10;i++){const id=wing*10+i,c=catalog[id],entry=entries.find(e=>e.id===id),b=document.createElement('button');b.className='plot'+(data.restored[id]?' restored':'')+(selected===id?' selected':'')+(phase==='study'&&entry&&!visited.has(id)?' available':'');b.style.left=(10+(i%5)*20)+'%';b.style.top=(i<5?53:83)+'%';b.setAttribute('aria-label',c.object+(data.restored[id]?', restored':''));b.innerHTML=art(c)+'<span>'+c.object+'</span>';b.disabled=paused||phase==='recall'&&current?.id!==id||phase==='study'&&!entry&&mode!=='relaxed'||phase==='review';b.classList.toggle('locked',false);b.onclick=()=>{if(paused||phase==='recall')return;selected=id;if(phase==='study'){const learned=entry||(mode==='relaxed'?{id,paired:level===20}:null);if(entry)visited.add(id);if(learned){const k=itemKey(level,id,learned.paired);if(!data.items[k]){data.items[k]={stage:-1,attempts:0,hits:0,due:Date.now(),errors:0};persist()}}}render()};$('plots').append(b)}
+ const n=Object.keys(data.restored).length;$('fill').style.width=n/40*100+'%';$('sprigs').classList.toggle('bloom',n>=4);$('light').setAttribute('fill',n>=20?'#ffe6a2':'#a3ad9a');
+}
+function render(){
+ document.body.classList.toggle('play',phase!=='ready');$('scene').dataset.paused=String(paused);$('setup').hidden=phase!=='ready';$('controls').hidden=phase==='ready';$('pause').disabled=phase==='done';$('pause').textContent=paused?'Resume':'Pause';$('question').hidden=phase!=='recall'||paused;$('primary').hidden=phase==='recall';$('primary').disabled=paused||phase==='study'&&visited.size<entries.length;$('sealLabel').hidden=!current?.paired;
+ $('phase').textContent=paused?'PAUSED':{ready:'READY',study:'EXPLORE & LEARN',recall:'ACTIVE RECALL',review:'RECALL REVIEW',done:'SESSION COMPLETE'}[phase];
+ $('primary').textContent={ready:'Begin',study:'Begin recall',recall:'',review:'Continue',done:mode==='endless'?'Next garden round':'Practice again'}[phase];
+ $('instruction').textContent=paused?'Resume whenever you are ready.':phase==='study'?'Visit every active specimen across the four garden wings. '+visited.size+' / '+entries.length+' studied.':phase==='recall'?'Recall the curator name'+(current.paired?' and seal':'')+' of the highlighted specimen.':phase==='review'?'Review the correct association before continuing.':phase==='done'?'Your review dates are saved. Return whenever you wish.':'Choose a mode and difficulty.';
+ $('feedback').textContent=feedback;$('accuracy').textContent=attempts?Math.round(hits/attempts*100)+'%':'—';$('score').textContent=score;$('best').textContent=data.bests[bestKey(level,mode)]||0;$('restored').textContent=Object.keys(data.restored).length+'/40';$('due').textContent=dueItems(data,level,Date.now()).length;const history=Object.entries(data.items).filter(([k])=>k.startsWith(level+':')).map(([,v])=>v);const allAttempts=history.reduce((sum,v)=>sum+v.attempts,0);$('lifetime').textContent=allAttempts?Math.round(history.reduce((sum,v)=>sum+v.hits,0)*100/allAttempts)+'%':'—';$('learned').textContent=history.length;$('progress').textContent=phase==='study'?visited.size+'/'+entries.length:phase==='recall'||phase==='review'?queue.length+' remaining':'—';
+ const entry=paused?null:phase==='recall'||phase==='review'?current:entries.find(e=>e.id===selected)||(phase==='study'&&mode==='relaxed'&&selected!==null?{id:selected,paired:level===20}:null);
+ const c=selected===null?null:catalog[selected];$('objectTitle').textContent=paused?'Paused':c?c.object:'Choose a specimen';$('objectIndex').textContent=c&&!paused?'SPECIMEN '+String(c.id+1).padStart(2,'0'):'CONSERVATORY ARCHIVE';
+ $('studyName').textContent=entry&&(phase==='study'||phase==='review')?catalog[entry.id].name+(entry.paired?' / '+catalog[entry.id].seal:''):'';
+ $('reviewDate').textContent=entry&&phase!=='recall'?itemDate(entry):'';
+ renderMap()
+}
+function setup(){level=Number($('level').value);mode=$('mode').value;stage=1;phase='ready';paused=false;wing=0;selected=null;entries=[];current=null;queue=[];attempts=hits=score=0;feedback='';$('overview').textContent={standard:'Learn a set, recall it, and revisit mistakes once.',endless:'Each round adds two associations (up to 20) and introduces seals.',relaxed:'Untimed free exploration of every specimen, followed by recall of the selected set.',daily:'Review due associations for this difficulty. No missed-day penalty.'}[mode];render()}
+function begin(continuing=false){
+ if(!continuing){stage=1;score=attempts=hits=0}
+ entries=batch(data,level,mode,stage,Date.now());visited=new Set();retried=new Set();queue=[];paused=false;feedback='';current=null;
+ if(!entries.length){phase='ready';feedback='No reviews are due for this difficulty. Try Standard Training to learn more.';render();return}
+ if(mode==='daily'){queue=shuffle(entries);nextRecall();return}
+ phase='study';selected=null;wing=Math.floor(entries[0].id/10);render()
+}
+function nextRecall(){if(!queue.length){phase='done';current=null;feedback='Round '+stage+' complete.';record(data,level,mode,score);persist();render();return}current=queue.shift();selected=current.id;wing=Math.floor(current.id/10);phase='recall';feedback='';$('name').value='';$('seal').value='';render()}
+function startRecall(){if(visited.size<entries.length)return;queue=shuffle(entries);nextRecall()}
+function submit(correct){
+ if(phase!=='recall'||paused)return;
+ attempts++;if(correct){hits++;score+=10*(current.paired?2:1)}else score=Math.max(0,score-5);
+ // Immediate corrective practice never advances the long-term interval twice.
+ const k=itemKey(level,current.id,current.paired);
+ if(!retried.has(k)){review(data,level,current.id,current.paired,correct,Date.now());if(!correct){retried.add(k);queue.push(current)}}else {const v=data.items[k];v.attempts++;v.hits+=correct?1:0;if(correct)data.restored[current.id]=true}
+ persist();phase='review';feedback=correct?'Correct. The garden is growing.':'Association revealed. Review again soon.';render()
+}
+$('primary').onclick=()=>{if(paused)return;if(phase==='ready')begin();else if(phase==='study')startRecall();else if(phase==='review')nextRecall();else if(phase==='done'){if(mode==='endless'){stage++;begin(true)}else begin()}};
+$('answer').onsubmit=e=>{e.preventDefault();submit(matches(current||{id:0},$('name').value,$('seal').value))};$('reveal').onclick=()=>submit(false);
+$('pause').onclick=()=>{if(phase==='ready'||phase==='done')return;paused=!paused;render()};$('restart').onclick=()=>begin();$('settings').onclick=setup;
+$('mode').onchange=$('level').onchange=setup;
+$('prev').onclick=()=>{if(!paused&&!['recall','review'].includes(phase)&&wing>0){wing--;renderMap()}};$('next').onclick=()=>{if(!paused&&!['recall','review'].includes(phase)&&wing<3){wing++;renderMap()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&!['ready','done'].includes(phase)){$('pause').click()}});
+const canvas=$('life'),ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastFrame=0;
+function animate(t){if(!document.hidden&&!paused&&t-lastFrame>65){lastFrame=t;ctx.clearRect(0,0,800,620);const n=Object.keys(data.restored).length;ctx.strokeStyle='#eff9f0';ctx.lineWidth=2;for(let j=0;j<10;j++){if(catalog[wing*10+j].kind!=='water')continue;const x=80+(j%5)*160,y=j<5?329:515;for(let k=0;k<5;k++){const f=(t/1000+k/5)%1;ctx.fillStyle='#f2faf4';ctx.beginPath();ctx.arc(x+(f-.5)*45,y-32*Math.sin(f*Math.PI),1.7,0,Math.PI*2);ctx.fill()}}for(let i=0;i<Math.min(5,1+Math.floor(n/8));i++){const x=80+i*142+Math.sin(t/1700+i)*28,y=245+Math.cos(t/900+i)*13;ctx.save();ctx.translate(x,y);ctx.fillStyle=i%2?'#e7c47f':'#f1e5ba';ctx.beginPath();ctx.ellipse(-4,0,5+3*Math.sin(t/90),4,-.5,0,Math.PI*2);ctx.ellipse(4,0,5+3*Math.sin(t/90),4,.5,0,Math.PI*2);ctx.fill();ctx.restore()}}requestAnimationFrame(animate)}
+setup();if(!reduced&&ctx)requestAnimationFrame(animate);
+</script></body></html>
