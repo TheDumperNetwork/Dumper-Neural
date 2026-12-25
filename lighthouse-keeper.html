@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111211">
+<title>Lighthouse Keeper / Dumper Neural</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111211;color:#e8e8e2;font:15px/1.5 Arial,Helvetica,sans-serif}button,select,input{font:inherit}button,select,a{color:inherit}button,select{background:#242827;border:1px solid #68716e;border-radius:0;padding:10px 14px;min-height:44px}button{cursor:pointer}button:hover:not(:disabled){background:#374845}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #387bff;outline-offset:3px}a{text-decoration:none}a:hover{text-decoration:underline}.shell{max-width:1460px;margin:auto;padding:0 clamp(14px,4vw,54px)}header{min-height:70px;border-bottom:1px solid #454642;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.04em;font-size:18px}.brand svg{width:29px;height:29px}.small{font:11px/1.5 monospace;letter-spacing:.10em;text-transform:uppercase;color:#aab4b2}.mast{display:flex;align-items:end;justify-content:space-between;gap:18px;padding:22px 0 16px}h1{font-size:clamp(36px,6.1vw,83px);letter-spacing:-.075em;line-height:.88;margin:8px 0;font-weight:900}h2{font-size:21px;letter-spacing:-.04em;margin:0 0 9px}p{margin:0 0 12px;color:#c0c9c6}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(254px,320px);gap:18px}.scene{position:relative;background:#17282d;border:1px solid #697b7c;min-width:0;overflow:hidden}canvas{display:block;width:100%;aspect-ratio:16/10;background:#243c45;touch-action:manipulation}.scene-top{position:absolute;top:0;left:0;right:0;padding:10px 13px;display:flex;justify-content:space-between;pointer-events:none;color:#f3e8cd;background:#14282e70;font-size:10px}.scene-bottom{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#1a2527;gap:6px;color:#d7dcd6}.scene-bottom button{min-height:38px;padding:7px 12px}.side{border-top:4px solid #387bff;padding:12px 0;min-width:0}.setup{display:grid;gap:9px}.setup label{display:grid;gap:4px}.rule{border-left:3px solid #d0ad6f;background:#232b2b;padding:10px 13px;margin:10px 0;min-height:70px;color:#e8e8e2}.stats{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #515b57;margin:12px 0}.stats div{border-bottom:1px solid #515b57;padding:7px 3px}.stats strong{display:block;font-size:23px;font-variant-numeric:tabular-nums;line-height:1.1;font-weight:700}.actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.primary{background:#e8e8e2;color:#111211;border-color:#e8e8e2;font-weight:800}.primary:hover:not(:disabled){background:#b9d5ff}.detect{margin-top:8px;width:100%;font-size:19px;letter-spacing:-.03em;min-height:55px;border-left:5px solid #387bff}.sound{display:grid;gap:7px;margin-top:16px;border-top:1px solid #515b57;padding-top:10px}.sound label{display:flex;align-items:center;justify-content:space-between;gap:8px}.sound input[type=range]{width:110px;accent-color:#387bff}.sound input[type=checkbox]{accent-color:#387bff;width:18px;height:18px}.result{padding:14px 0;border-top:1px solid #515b57;margin-top:15px}.result table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px}.result th,.result td{text-align:left;padding:5px 2px;border-bottom:1px solid #454642}.muted{color:#a2a9a5}.progress{height:4px;background:#45514e;margin:9px 0}.progress span{display:block;background:#387bff;height:100%;width:0}.note{font-size:12px;color:#aab4b2;margin:16px 0}footer{border-top:1px solid #454642;padding:14px 0;margin-top:24px;display:flex;gap:10px;justify-content:space-between}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}@media(max-width:790px){main{grid-template-columns:1fr}.mast{align-items:start;flex-direction:column;gap:3px}.scene-top{padding:6px;font-size:9px}.scene-bottom{flex-wrap:wrap}.side{padding-top:10px}.setup{grid-template-columns:1fr 1fr}.setup label:last-child{grid-column:1/-1}footer{flex-direction:column}.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:370px){.setup{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body><div class="shell">
+<header><a class="brand" href="menu.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M2 2H15L38 25V38H25L2 15ZM25 2H38V15L15 38H2V25L13 14L20 21L9 32H12L32 12V9L25 16L18 9Z"/></svg>DUMPER / NEURAL</a><a class="small" href="menu.html">← Training menu</a></header>
+<div class="mast"><div><div class="small">09 / Maritime observation</div><h1>LIGHTHOUSE<br>KEEPER</h1></div><p>Watch the horizon. Respond only to the assigned signal.</p></div>
+<main>
+<section aria-label="Coastal observation">
+<div class="scene"><canvas id="sea" width="960" height="600" role="img" aria-label="Illustrated coastal lighthouse and maritime observation area"></canvas><div class="scene-top small"><span>Coastal watch / DN–09</span><span id="weather">Twilight · calm</span></div><div class="scene-bottom"><span class="small" id="sceneState">Awaiting watch</span><span id="sceneRule" class="small"></span><button id="telescope" aria-pressed="false">Telescope</button><label><span class="sr">Light setting</span><select id="lighting"><option value="auto">Changing light</option><option value="sunset">Sunset</option><option value="twilight">Twilight</option><option value="night">Night</option></select></label></div></div>
+<button class="primary detect" id="detect" disabled>Report event <span class="small" style="color:#374845">/ Space</span></button>
+<p id="feedback" role="status" aria-live="polite" class="note">Observe the lights and vessel markers. Press Space or Report event when the assigned event appears.</p>
+<p class="note">The observation exercise is inspired by vigilance and signal-detection tasks. Results describe performance in this session, not a medical assessment or a guarantee of improved concentration.</p>
+</section>
+<aside class="side" aria-label="Watch controls">
+<h2>Watch assignment</h2>
+<div class="setup" id="setup">
+<label><span class="small">Difficulty</span><select id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option><option>Extremely Hard</option></select></label>
+<label><span class="small">Mode</span><select id="mode"><option value="standard">Standard Training</option><option value="endless">Endless Watch</option><option value="relaxed">Relaxed Watch</option></select></label>
+<label><span class="small">Exercise</span><select id="category"><option>Signal Detection</option><option>Maritime Observation</option><option>Signal Monitoring</option><option>Selective Vigilance</option></select></label>
+</div>
+<div class="rule" id="rule"></div><p class="small" id="best"></p>
+<div class="actions"><button id="start" class="primary">Begin watch</button><button id="pause" disabled>Pause</button><button id="restart" disabled>Restart</button><button id="finish" disabled>End watch</button></div>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+<div class="stats" aria-label="Session statistics"><div><span class="small">Elapsed</span><strong id="elapsed">0:00</strong></div><div><span class="small">Correct</span><strong id="hits">0</strong></div><div><span class="small">Missed</span><strong id="misses">0</strong></div><div><span class="small">False alarms</span><strong id="false">0</strong></div><div><span class="small">Avg. response</span><strong id="rt">—</strong></div><div><span class="small">Watch</span><strong id="stage">Ready</strong></div></div>
+
+<div class="result" id="result" hidden></div>
+<div class="sound"><label>Ocean sound <input type="checkbox" id="audio"></label><label>Waves volume <input type="range" id="waves" min="0" max="100" value="35"></label><label>Wind volume <input type="range" id="wind" min="0" max="100" value="20"></label><label>Reduce movement <input type="checkbox" id="reduced"></label><span class="small">Gentle fades only / no rapid flashes</span></div>
+</aside>
+</main><footer class="small"><span>A Dumper Network Creation / Founder: Sharique</span><span>Attention / Vigilance / Signal detection</span></footer></div>
+<script>
+"use strict";
+const PROFILES=[
+ {seconds:120, minGap:5,maxGap:12,window:5,target:.65,traffic:3,contrast:1},
+ {seconds:240, minGap:6,maxGap:17,window:4.5,target:.5,traffic:5,contrast:.9},
+ {seconds:360, minGap:8,maxGap:24,window:4,target:.4,traffic:7,contrast:.78},
+ {seconds:600, minGap:12,maxGap:35,window:3.8,target:.32,traffic:9,contrast:.68}
+];
+const CATEGORIES=["Signal Detection","Maritime Observation","Signal Monitoring","Selective Vigilance"];
+const MODES=["standard","endless","relaxed"];
+const KEY="dn-lighthouse-best-v1";
+const pick=(r,n)=>Math.min(n-1,Math.floor(r()*n));
+const round=n=>Math.round(n);
+function profile(level,mode,cycle=0){
+ const p=PROFILES[level];if(mode!=="endless")return {...p};
+ return {...p,minGap:Math.min(22,p.minGap+cycle*.8),maxGap:Math.min(48,p.maxGap+cycle*1.6),window:Math.max(3.4,p.window-cycle*.1),target:Math.max(.25,p.target-cycle*.035),traffic:Math.min(12,p.traffic+cycle)};
+}
+// Event visuals are the data: the target predicate does not depend on any hidden flag.
+function isTarget(category,signal){
+ if(category===0)return signal.kind==="vessel"&&signal.lamps===2;
+ if(category===1)return signal.kind==="motion"&&signal.direction===-1;
+ if(category===2)return signal.kind==="beacon"&&signal.phase===1;
+ return (signal.kind==="vessel"&&signal.lamps===2&&signal.shape==="diamond")||(signal.kind==="motion"&&signal.direction===-1)||(signal.kind==="beacon"&&signal.phase===1);
+}
+function makeSignal(category,target,r=Math.random){
+ const kind=category===3?["vessel","motion","beacon"][pick(r,3)]:["vessel","motion","beacon"][category];
+ if(kind==="vessel")return {kind,lamps:target?2:(category===3&&r()<.5?2:1),shape:target&&category===3?"diamond":category===3&&!target?"circle":r()<.5?"circle":"diamond",slot:pick(r,3)};
+ if(kind==="motion")return {kind,direction:target?-1:1,slot:pick(r,3)};
+ return {kind,phase:target?1:0,slot:pick(r,3)};
+}
+function makeWatch(level,mode,category,rng=Math.random){
+ if(!PROFILES[level]||!MODES.includes(mode)||!CATEGORIES[category])throw Error("Invalid watch");
+ const duration=mode==="standard"?PROFILES[level].seconds:Infinity;
+ let elapsed=0,phase="ready",event=null,next=0,serial=0,records=[],responses=[],falseAt=[],observed=[],sinceTarget=0;
+ function schedule(from){const p=profile(level,mode,Math.floor(from/120));next=from+p.minGap+rng()*(p.maxGap-p.minGap);if(serial%7===5)next+=p.maxGap*.55;}
+ function start(){if(phase!=="ready")return;phase="running";schedule(0)}
+ function close(){if(!event)return;if(event.target){records.push({at:event.start,hit:event.hit,rt:event.rt??null});}observed.push({at:event.start,target:event.target});event=null;}
+ function tick(dt){
+ if(phase!=="running"||!Number.isFinite(dt)||dt<=0)return;
+ const end=Math.min(duration,elapsed+dt);
+ while(true){
+ if(event){if(event.end>end)break;const closedAt=event.end;close();schedule(closedAt);}
+ else {const p=profile(level,mode,Math.floor(next/120));if(next+p.window>duration||next>end)break;
+ // Force an occasional target after long runs without targets, while retaining irregular intervals.
+ const target=sinceTarget>=4||rng()<p.target;
+ const signal=makeSignal(category,target,rng);event={id:++serial,start:next,end:next+p.window,signal,target:isTarget(category,signal),hit:false};sinceTarget=event.target?0:sinceTarget+1;
+ }
+ }
+ elapsed=end;if(elapsed>=duration){phase="finished";event=null;}
+ }
+ function report(){
+ if(phase!=="running")return "inactive";
+ if(event&&event.target&&!event.hit&&elapsed>=event.start&&elapsed<event.end){event.hit=true;event.rt=round((elapsed-event.start)*1000);responses.push({at:event.start,rt:event.rt});return "hit";}
+ falseAt.push(elapsed);return "false";
+ }
+ function pause(){if(phase==="running")phase="paused";}
+ function resume(){if(phase==="paused")phase="running";}
+ function finish(){if(phase==="running"||phase==="paused"){if(event&&event.hit)close();else event=null;phase="finished";}}
+ function getStats(){
+ const hits=responses.length,misses=records.filter(x=>!x.hit).length,falseAlarms=falseAt.length;
+ const rt=hits?round(responses.reduce((s,x)=>s+x.rt,0)/hits):null;
+ const denominator=hits+misses+falseAlarms;
+ const accuracy=denominator?round(100*hits/denominator):null;
+ const windows=[];const span=mode==="standard"?duration/4:120, count=mode==="standard"?4:Math.max(1,Math.ceil(elapsed/span));
+ for(let i=0;i<count;i++){const from=i*span,to=(i+1)*span;const h=responses.filter(x=>x.at>=from&&x.at<to),m=records.filter(x=>!x.hit&&x.at>=from&&x.at<to).length,f=falseAt.filter(x=>x>=from&&x<to).length;windows.push({from,to:Math.min(to,elapsed),hits:h.length,misses:m,falseAlarms:f,rt:h.length?round(h.reduce((s,x)=>s+x.rt,0)/h.length):null});}
+ return {elapsed,hits,misses,falseAlarms,rt,accuracy,windows,observed:observed.length,phase,complete:elapsed>=duration};
+ }
+ const snapshot=()=>({elapsed,phase,event:event?{...event,signal:{...event.signal}}:null,duration,next,serial});
+ return {start,tick,report,pause,resume,finish,getStats,snapshot};
+}
+function bestKey(level,mode,category){return [level,mode,category].join(":")}
+function readBests(storage){try{const x=JSON.parse(storage.getItem(KEY)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}}
+function saveBest(storage,level,mode,category,s){
+ if(mode==="relaxed"||!Number.isFinite(s.accuracy)||s.hits+s.misses<3||s.phase!=="finished"||(mode==="standard"&&!s.complete)||(mode==="endless"&&s.elapsed<120))return false;
+ const key=bestKey(level,mode,category),all=readBests(storage),old=all[key];
+ if(old&&(old.accuracy>s.accuracy||(old.accuracy===s.accuracy&&old.hits>=s.hits)))return false;
+ all[key]={accuracy:s.accuracy,hits:s.hits,misses:s.misses,falseAlarms:s.falseAlarms,rt:s.rt,seconds:round(s.elapsed)};
+ try{storage.setItem(KEY,JSON.stringify(all));return true}catch{return false}
+}
+const $=id=>document.getElementById(id);
+const canvas=$("sea"),ctx=canvas.getContext("2d"),W=960,H=600;
+let watch=null,config=null,last=performance.now(),lastPaint=0,lastFrame=performance.now(),viewTime=0,lastStat=0,telescope=false,audioCtx=null,audioNodes=null,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,finalized=false;
+$("reduced").checked=reduced;
+const rules=[
+ "Report a vessel showing two lamps. Ignore single-lamp signals. Lights appear with a gentle fade.",
+ "Report a vessel moving left, against the marked rightward traffic lane. A rightward vessel is ordinary traffic.",
+ "Report a shore station with its right lamp lit. The left lamp is the normal navigation signal.",
+ "Report any of: two lamps inside a diamond on a vessel; a left-moving vessel; or the right lamp lit at the shore station. Two lamps inside a circle are not a target."
+];
+function current(){return {level:$("difficulty").selectedIndex,mode:$("mode").value,category:$("category").selectedIndex}}
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function assignment(){const c=current(),p=PROFILES[c.level];$("sceneRule").textContent=["Two lamps","Leftward vessel","Right shore lamp","Diamond + two lamps / leftward / right shore lamp"][c.category];$("rule").textContent=rules[c.category]+" "+(c.mode==="standard"?fmt(p.seconds)+" watch.":c.mode==="endless"?"Continuous watch; conditions become harder every two minutes.":"Untimed, no personal bests.");const best=readBests(localStorage)[bestKey(c.level,c.mode,c.category)];$("best").textContent=c.mode==="relaxed"?"No competitive scoring":best?"Personal best: "+best.accuracy+"% · "+best.hits+" detections":"Personal best: —";}
+function controls(){
+ const state=watch?.snapshot().phase||"ready",active=state==="running"||state==="paused";
+ for(const id of ["difficulty","mode","category"])$(id).disabled=active;
+ $("start").disabled=active;$("pause").disabled=!active;$("pause").textContent=state==="paused"?"Resume":"Pause";
+ $("restart").disabled=!watch;$("finish").disabled=!active;$("detect").disabled=state!=="running";
+ $("sceneState").textContent=state==="running"?"On watch":state==="paused"?"Watch paused":state==="finished"?"Watch concluded":"Awaiting watch";$("stage").textContent=({running:"Active",paused:"Paused",finished:"Ended",ready:"Ready"})[state];
+}
+function stats(){
+ const s=watch?.getStats();if(!s)return;
+ $("elapsed").textContent=fmt(s.elapsed);if(s.phase==="running")$("sceneState").textContent="On watch · "+fmt(s.elapsed);$("hits").textContent=s.hits;$("misses").textContent=s.misses;$("false").textContent=s.falseAlarms;$("rt").textContent=s.rt==null?"—":s.rt+" ms";$("progress").style.width=config.mode==="standard"?Math.min(100,s.elapsed/PROFILES[config.level].seconds*100)+"%":"0";
+}
+function begin(c=current()){
+ config={...c};$("difficulty").selectedIndex=c.level;$("mode").value=c.mode;$("category").selectedIndex=c.category;assignment();watch=makeWatch(c.level,c.mode,c.category);watch.start();finalized=false;$("result").hidden=true;$("feedback").textContent="Watch started. Report only the assigned event.";last=performance.now();stats();controls();soundState();if(canvas.clientWidth<600)canvas.scrollIntoView?.({block:"start",behavior:"instant"});
+}
+function advance(now=performance.now()){const dt=Math.max(0,(now-last)/1000);last=now;if(watch?.snapshot().phase==="running")watch.tick(dt);}
+function togglePause(){if(!watch)return;if(!document.hidden)advance();else last=performance.now();const s=watch.snapshot().phase;if(s==="running"){watch.pause();$("feedback").textContent="Paused. No time or events advance.";}else if(s==="paused"){watch.resume();last=performance.now();$("feedback").textContent="Watch resumed.";}controls();soundState();}
+function report(){if(!watch||watch.snapshot().phase!=="running")return;advance();const r=watch.report();if(r==="hit")$("feedback").textContent="Correct detection · recorded.";else if(r==="false")$("feedback").textContent="False alarm · return to observation.";stats();}
+function finish(){if(!watch)return;advance();watch.finish();conclude();}
+function conclude(){if(finalized||watch?.snapshot().phase!=="finished")return;finalized=true;const s=watch.getStats(),newBest=saveBest(localStorage,config.level,config.mode,config.category,s);controls();stats();soundState();assignment();
+ const box=$("result");box.hidden=false;box.replaceChildren();const head=document.createElement("h2");head.textContent="Watch report";box.append(head);
+ const p=document.createElement("p");p.textContent=config.mode==="relaxed"?"Observation complete. No competitive score recorded.":(s.accuracy==null?"No scored events completed.":"Detection score: "+s.accuracy+"% (correct ÷ correct, missed and false alarms).")+(newBest?" New personal best.":"")+(config.mode==="standard"&&!s.complete?" Early finish: no personal best attempted.":"");box.append(p);
+ const table=document.createElement("table"),tr=document.createElement("tr");for(const str of ["Period","Hits","Miss","False","RT"]){const th=document.createElement("th");th.textContent=str;tr.append(th)}table.append(tr);
+ for(const w of s.windows.filter(w=>w.to>w.from)){const row=document.createElement("tr");for(const x of [fmt(w.from)+"–"+fmt(w.to),w.hits,w.misses,w.falseAlarms,w.rt==null?"—":w.rt+"ms"]){const td=document.createElement("td");td.textContent=x;row.append(td)}table.append(row)}box.append(table);$("feedback").textContent="Watch ended. Review performance across the session.";
+}
+for(const id of ["difficulty","mode","category"])$(id).addEventListener("change",assignment);
+$("start").onclick=()=>begin();$("pause").onclick=togglePause;$("restart").onclick=()=>begin(config||current());$("finish").onclick=finish;$("detect").onclick=report;
+$("telescope").onclick=()=>{telescope=!telescope;$("telescope").setAttribute("aria-pressed",String(telescope));$("telescope").textContent=telescope?"Close telescope":"Telescope";};
+$("reduced").onchange=()=>{reduced=$("reduced").checked};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&watch?.snapshot().phase==="running")togglePause();last=performance.now()});
+document.addEventListener("keydown",e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||["SELECT","INPUT","TEXTAREA","A"].includes(document.activeElement?.tagName))return;if(e.code==="Space"&&watch?.snapshot().phase==="running"){e.preventDefault();report()}else if(e.key.toLowerCase()==="p"){togglePause()}else if(e.key.toLowerCase()==="t")$("telescope").click()});
+// Original procedural ambience, no samples or external media. Stereo-independent wave and wind gains.
+async function enableSound(){try{if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("unavailable");audioCtx=new AC();const length=audioCtx.sampleRate*5,buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),d=buffer.getChannelData(0);let smooth=0;for(let i=0;i<length;i++){smooth=.96*smooth+.04*(Math.random()*2-1);d[i]=smooth*3;}const noise=audioCtx.createBufferSource();noise.buffer=buffer;noise.loop=true;const wave=audioCtx.createBiquadFilter(),wind=audioCtx.createBiquadFilter(),wg=audioCtx.createGain(),ig=audioCtx.createGain(),master=audioCtx.createGain();wave.type="lowpass";wave.frequency.value=280;wind.type="bandpass";wind.frequency.value=930;wind.Q.value=.65;wg.gain.value=0;ig.gain.value=0;master.gain.value=0;noise.connect(wave).connect(wg).connect(master);noise.connect(wind).connect(ig).connect(master);master.connect(audioCtx.destination);const sway=audioCtx.createOscillator(),depth=audioCtx.createGain();sway.frequency.value=.12;depth.gain.value=85;sway.connect(depth).connect(wave.frequency);noise.start();sway.start();audioNodes={wg,ig,master};}await audioCtx.resume();soundState();}catch{$("audio").checked=false;$("feedback").textContent="Audio is unavailable in this browser. Silent watch remains available.";}}
+function soundState(){if(!audioNodes)return;const now=audioCtx.currentTime,on=$("audio").checked&&!document.hidden&&watch?.snapshot().phase!=="paused"&&watch?.snapshot().phase!=="finished";audioNodes.master.gain.setTargetAtTime(on ? .38 : 0,now,.18);audioNodes.wg.gain.setTargetAtTime(Number($("waves").value)/100*.65,now,.2);audioNodes.ig.gain.setTargetAtTime(Number($("wind").value)/100*.65,now,.2);}
+$("audio").onchange=()=>{$("audio").checked?enableSound():soundState()};$("waves").oninput=soundState;$("wind").oninput=soundState;
+document.addEventListener("visibilitychange",soundState);
+const palette={
+ sunset:["#344b55","#bd8371","#f2c88f","#344e55","#677f7b","#e1c49a"],
+ twilight:["#243548","#788385","#c4ac92","#263f4a","#4c686c","#d5c7a9"],
+ night:["#14232e","#294451","#667983","#182d38","#36515a","#a5b9b5"]
+};
+function path(points,fill,stroke,width=1){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+function line(x,y,x2,y2,color,w=1){path([[x,y],[x2,y2]],null,color,w)}
+function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
+function label(s,x,y,color="#e6e6d5",size=11){ctx.font=size+"px monospace";ctx.fillStyle=color;ctx.fillText(s,x,y)}
+let seed=937;const texture=Array.from({length:130},()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296});
+function ship(x,y,scale,dir,light,p,detail=false){ctx.save();ctx.translate(x,y);ctx.scale(scale*dir,scale);path([[-35,-4],[33,-4],[22,7],[-26,7]],"#15242a","#263b3c");rect(-16,-15,29,10,"#30444a");rect(-9,-22,15,7,"#46595a");rect(-4,-33,3,11,"#203739");rect(-11,-13,5,3,light);rect(-2,-13,5,3,light);rect(7,-13,5,3,light);line(-26,2,24,2,"#9f9180",1);if(detail){rect(-20,-8,4,2,"#cbbba0");line(15,-15,24,-7,"#a5aba1")}ctx.restore();ctx.globalAlpha=.5;line(x-dir*scale*36,y+9*scale,x-dir*scale*65,y+12*scale,p[5],1);ctx.globalAlpha=1}
+function lighthouse(p,t){const x=152,y=423;
+ path([[0,454],[43,420],[81,432],[118,400],[191,413],[234,444],[312,467],[360,493],[0,552]],"#273638");
+ path([[0,503],[56,473],[105,479],[149,457],[202,465],[254,485],[316,500],[343,519],[0,600]],"#182a2c");
+ for(let i=0;i<22;i++){const a=texture[i]*295,b=484+texture[i+24]*93;line(a,b,a+10+texture[i+10]*28,b-4,"#3b4b46",1)}
+ // Keeper's cottage, timber shutters, hipped slate roof and stone steps.
+ rect(16,365,103,69,"#b4aa94");path([[5,367],[53,333],[112,342],[130,367]],"#30383b","#778581",2);rect(32,379,21,27,"#283b3d");rect(36,383,13,18,"#d7ad6e");line(42,383,42,401,"#69583f");line(36,392,49,392,"#69583f");rect(79,384,20,50,"#47534f");rect(82,387,14,33,"#293b3b");
+ for(let j=0;j<4;j++){rect(73-j*3,434+j*3,32+j*6,3,"#8e9180");}
+ // Tapered lighthouse masonry, alternating weathered courses.
+ path([[123,y],[181,y],[171,199],[133,199]],"#d2c6a7","#4d5753",2);
+ ctx.save();ctx.beginPath();ctx.moveTo(123,y);ctx.lineTo(181,y);ctx.lineTo(171,199);ctx.lineTo(133,199);ctx.closePath();ctx.clip();
+ rect(162,199,27,224,"#969b8a");rect(124,245,62,26,"#8c6259");rect(124,333,62,29,"#8c6259");
+ for(let j=0;j<28;j++){const yy=207+j*8;line(124,yy,184,yy,"#6e736a55");for(let k=0;k<4;k++){const xx=125+k*16+(j%2)*8;line(xx,yy,xx,yy+8,"#6e736a33");}}
+ for(const yy of [286,371]){rect(144,yy,9,18,"#354448");rect(146,yy+2,5,12,"#c5aa72");}rect(143,392,16,32,"#344447");ctx.restore();
+ rect(126,191,52,8,"#3b4545");rect(119,183,67,8,"#777b70");rect(126,155,53,28,"#263c42");rect(131,156,43,25,"#dcbb78");
+ for(let i=0;i<5;i++)rect(130+i*10,155,2,29,"#43504d");path([[120,154],[152,135],[184,154]],"#36464b","#9c9a85",1);rect(149,128,5,8,"#354446");
+ for(let i=0;i<8;i++)line(120+i*9,174,120+i*9,190,"#b0b3a0",1);line(119,174,184,174,"#9d9f91",1);
+ // Slow beam, restrained transparency; fixed orientation with reduced movement.
+ const angle=reduced?0:Math.sin(t*.13)*.27;ctx.save();ctx.translate(x,168);ctx.rotate(angle);const beam=ctx.createLinearGradient(24,0,700,0);beam.addColorStop(0,"#e9cf8a30");beam.addColorStop(1,"#e9cf8a00");ctx.beginPath();ctx.moveTo(20,-7);ctx.lineTo(700,-70);ctx.lineTo(700,70);ctx.lineTo(20,7);ctx.fillStyle=beam;ctx.fill();ctx.restore();
+ // Breakwater fence and grasses.
+ for(let i=0;i<9;i++){const xx=185+i*12,yy=438+i*4;line(xx,yy-18,xx,yy,"#69766a",3);if(i<8)line(xx,yy-16,xx+12,yy-12,"#69766a",2)}
+ for(let i=0;i<32;i++){const xx=texture[i+35]*290,yy=540+texture[i+66]*60;line(xx,yy,xx-3+(reduced?0:Math.sin(t*.7+i)*2),yy-10-texture[i]*9,"#78826a",1)}
+}
+function sceneTime(){const setting=$("lighting").value;if(setting!=="auto")return setting;const e=watch?.snapshot().elapsed??viewTime;return ["sunset","twilight","night"][Math.floor(e/120)%3];}
+function paint(t){
+ const s=watch?.snapshot(),e=s?.event,cf=config||current(),p=palette[sceneTime()],motion=reduced?0:t;
+ const sky=ctx.createLinearGradient(0,0,0,290);sky.addColorStop(0,p[0]);sky.addColorStop(.77,p[1]);sky.addColorStop(1,p[2]);rect(0,0,W,H,sky);
+ const night=sceneTime()==="night";ellipse(746,115,night?23:41,night?23:41,night?"#d1d1bd":"#f1d0a2");if(night){for(let i=0;i<25;i++)ellipse(200+texture[i]*730,25+texture[i+30]*110,1,1,"#b5c4b8")}
+ for(let i=0;i<6;i++){const x=((i*212+motion*(i%2?2.0:1.2))%1150)-100,y=57+(i%3)*36;path([[x,y+8],[x+45,y-9],[x+109,y-5],[x+165,y+9],[x+95,y+13],[x+20,y+13]],night?"#53616b38":"#b8b1a34c");}
+ path([[0,254],[83,232],[144,252],[240,216],[286,238],[369,250],[433,254],[0,274]],"#34474d");path([[680,254],[748,239],[802,249],[855,231],[960,244],[960,274],[680,269]],"#43565a");
+ const sea=ctx.createLinearGradient(0,260,0,600);sea.addColorStop(0,p[4]);sea.addColorStop(1,p[3]);rect(0,258,W,342,sea);line(0,258,960,258,p[5]+"80",1);
+ for(let j=0;j<20;j++){const y=267+j*j*.82;for(let i=0;i<12;i++){const q=texture[(j*11+i)%130],x=(i*95+q*78+(reduced?0:motion*(1+j*.25)))%1060-55,l=8+j*2.4+q*25;path([[x,y+q*9],[x+l*.55,y+q*9-1.8],[x+l,y+q*9]],null,j%3===0?p[5]+"57":p[4]+"a6",1+j*.035)}}
+ // Headland station, harbour wall and ordinary navigation marker.
+ path([[814,256],[859,248],[905,253],[960,242],[960,282],[814,278]],"#4c5856");rect(865,214,28,43,"#a29c85");path([[856,216],[879,200],[901,216]],"#303d40");rect(874,226,10,17,"#374746");rect(865,253,51,8,"#283b40");
+ const beacon=s?.event?.signal.kind==="beacon"?e.signal.phase:0;
+ panelBeacon(813,219,beacon,p,motion);
+ const prof=profile(cf.level,cf.mode,Math.floor((s?.elapsed||0)/120));for(let j=0;j<prof.traffic;j++){const x=225+((j*137+motion*(3+j*.63))%715),y=276+(j%3)*19+(j%2)*5;ship(x,y,.43+(j%3)*.1,1,"#d4bd85",p);}
+ // Main traffic lane: a marker above the active vessel is legible against open water.
+ line(305,397,850,397,"#b7c9c35c",1);for(let i=0;i<4;i++){const x=350+i*140;path([[x,388],[x+12,388],[x+8,384],[x+12,388],[x+8,392]],null,"#b7c9c388",1.2)}
+ label("NORMAL TRAFFIC  →",306,412,"#d1ded9",10);
+ if(e&&e.signal.kind!=="beacon"){
+ const a=e.signal,age=s.elapsed-e.start,frac=Math.max(0,Math.min(1,age/(e.end-e.start))),x=405+a.slot*157+(a.kind==="motion"&&!reduced?a.direction*(frac-.5)*70:0),y=360+(a.slot%2)*12;
+ ship(x,y,1.04,a.kind==="motion"?a.direction:1,"#dfcc9b",p,true);
+ drawMarker(a,x,y-70,prof.contrast,age);
+ if(telescope)drawScope(a,x,y,prof.contrast);
+ }else if(telescope){drawScope({kind:"beacon",phase:beacon},813,219,prof.contrast)}
+ lighthouse(p,motion);
+ // Seabirds and intermittent gentle rain (fixed when reduced movement).
+ for(let i=0;i<3;i++){const x=280+((i*89+motion*15)%550),y=126+i*16,wing=reduced?4:4+Math.sin(motion*2+i)*3;path([[x-8,y+wing],[x,y],[x+8,y+wing]],null,"#33464c",1.5);}
+ const raining=(Math.floor((s?.elapsed||viewTime)/55)%4===2);if(raining&&!reduced){for(let i=0;i<22;i++){const x=(texture[i+5]*W+motion*36)%W,y=(texture[i+50]*H+motion*170)%H;line(x,y,x-4,y+11,"#cdd8d52c",1)}}
+ $("weather").textContent=sceneTime()[0].toUpperCase()+sceneTime().slice(1)+" · "+(raining?"light rain":"calm");
+}
+function panelBeacon(x,y,phase,p,t=0,scope=false){ctx.save();ctx.translate(x,y);const scale=!scope&&canvas.clientWidth<600?1.35:1;ctx.scale(scale,scale);x=0;y=0;rect(x-35,y-21,70,40,"#192b32");line(x-35,y-21,x+35,y-21,"#899b94");for(let i=0;i<2;i++){ctx.strokeStyle="#859594";ctx.lineWidth=1.4;ctx.strokeRect(x-27+i*33,y-13,22,22);ctx.globalAlpha=i===phase&&!reduced ? .72+.28*(.5+.5*Math.sin(t*Math.PI*.8)):1;ellipse(x-16+i*33,y-2,7,7,i===phase?"#efce8a":"#435356");ctx.globalAlpha=1};label("SHORE",x-19,y+31,p[5],10);ctx.restore()}
+function drawMarker(a,x,y,contrast,age,scope=false){ctx.save();ctx.translate(x,y);const scale=!scope&&canvas.clientWidth<600?1.55:1;ctx.scale(scale,scale);x=0;y=0;const fade=reduced?1:Math.min(1,.5+age*2);ctx.globalAlpha=fade;rect(x-33,y-19,66,40,"#17282ee8");const ink=contrast<.8?"#d6c59d":"#f0d59c";
+ if(a.kind==="motion"){const dir=a.direction;line(x-18*dir,y,x+18*dir,y,ink,3);path([[x+7*dir,y-10],[x+18*dir,y],[x+7*dir,y+10]],null,ink,3);}
+ else {ctx.strokeStyle="#a8b9b6";ctx.lineWidth=1.8;if(a.shape==="diamond"){path([[x,y-16],[x+29,y],[x,y+16],[x-29,y],[x,y-16]],null,"#a8b9b6",1.8)}else{ctx.beginPath();ctx.ellipse(x,y,29,16,0,0,Math.PI*2);ctx.stroke()}const offsets=a.lamps===1?[0]:[-9,9];ctx.globalAlpha=reduced?1:fade*(.72+.28*(.5+.5*Math.cos(age*Math.PI*.8)));for(const dx of offsets)ellipse(x+dx,y,5.8,5.8,ink)}
+ ctx.restore();
+}
+function drawScope(a,x,y,contrast){ctx.save();const sx=777,sy=505,r=74;ellipse(sx,sy,r+5,r+5,"#14272c");ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.clip();rect(sx-r,sy-r,2*r,2*r,"#304950");line(sx-r,sy,sx+r,sy,"#b5c3bd66");line(sx,sy-r,sx,sy+r,"#b5c3bd66");ctx.translate(sx,sy-7);ctx.scale(1.8,1.8);if(a.kind==="beacon")panelBeacon(0,0,a.phase,palette[sceneTime()],0,true);else drawMarker(a,0,0,contrast,1,true);ctx.restore();label("TELESCOPE",741,592,"#e4e1cd",11)}
+function frame(now){const dt=Math.min(.15,Math.max(0,(now-lastFrame)/1000));lastFrame=now;advance(now);if(watch?.snapshot().phase!=="paused"&&!document.hidden)viewTime+=dt;
+ if(now-lastPaint>=1000/30&&!document.hidden){paint(viewTime);lastPaint=now;}
+ if(now-lastStat>150){stats();lastStat=now}if(watch?.snapshot().phase==="finished")conclude();requestAnimationFrame(frame);}
+assignment();controls();paint(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
