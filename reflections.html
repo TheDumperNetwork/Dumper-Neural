@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dumper Neural</title><style>
+*{box-sizing:border-box}body{margin:0;background:#111211;color:#e8e8e2;font:15px/1.5 Arial,Helvetica,sans-serif}iframe{display:block;border:0;width:100%;height:100dvh}button{font:inherit;cursor:pointer;border:1px solid #777970;background:#111211;color:#e8e8e2;padding:12px 20px}button:focus-visible{outline:3px solid #387bff;outline-offset:3px}#settings{position:fixed;bottom:8px;right:16px;font-size:11px;padding:6px 10px}dialog{width:min(720px,calc(100% - 32px));max-height:90dvh;overflow:auto;background:#d8d8d0;color:#111211;border:0;border-top:7px solid #387bff;padding:clamp(24px,5vw,56px);animation:enter .25s ease-out}dialog::backdrop{background:#111211ed}h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.055em;line-height:1.1;margin:24px 0}#reflection{font-size:clamp(20px,3vw,30px);line-height:1.4;letter-spacing:-.025em}small{font:11px monospace;letter-spacing:.09em;text-transform:uppercase}label{display:block;margin:24px 0}#actions{display:flex;gap:12px;flex-wrap:wrap}#continue{background:#111211}#skip{background:transparent;color:#111211}#notice{font-size:12px}@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){dialog{animation:none}}
+</style></head><body><iframe src="menu.html" title="Dumper Neural approved main menu"></iframe><button id="settings">Reflection settings</button><dialog id="panel" aria-labelledby="heading"><small>DN / 02 — Mental health reflections</small><h1 id="heading">A moment before you begin.</h1><p id="reflection"></p><small id="count"></small><label><input type="checkbox" id="disabled"> Disable startup reflections</label><p id="notice" role="status"></p><div id="actions"><button id="continue">Continue</button><button id="skip">Skip</button></div></dialog><script>
+const reflections=[
+"An unfinished task can remain unfinished for now. What deserves your attention in this particular moment?",
+"You can care about someone and still need distance from them. Both can be true.",
+"Notice the difference between what happened and what you are predicting will happen next.",
+"Some decisions need more information, not more self-criticism.",
+"You do not have to turn every difficult experience into a lesson today.",
+"When a plan changes, consider what is still within your control rather than what should have happened.",
+"A feeling can be important without being an instruction to act immediately.",
+"What would a reasonable expectation of yourself look like under today's circumstances?",
+"There is a difference between taking responsibility and accepting blame for everything.",
+"You may need rest even when there are things left to do.",
+"Consider whether the standard you apply to yourself is one you would apply to someone you respect.",
+"Not every silence needs an explanation, and not every uncertainty needs an immediate answer.",
+"You can acknowledge disappointment without deciding that the entire day was a failure.",
+"If a conversation is difficult, it is reasonable to ask for time before responding.",
+"What part of your current workload could be made smaller, shared, or postponed?",
+"Changing your mind after learning something new is different from abandoning your values.",
+"You can be grateful for something and still wish that another part of life were different.",
+"Before comparing your progress with someone else's, consider what you do not know about their circumstances.",
+"A boundary can be a clear statement of what you can offer, rather than a judgment of another person.",
+"There may be more than one explanation for a person's behaviour. You do not have to settle on one immediately.",
+"If you are struggling to find the right words, a simple description of what you need may be enough.",
+"A mistake deserves an appropriate response, not an endless review of your character.",
+"What is one concern you could discuss with someone you trust instead of carrying it alone?",
+"You are allowed to enjoy an ordinary moment without making it productive.",
+"An apology can acknowledge harm without requiring you to pretend that your own feelings do not matter.",
+"Consider whether you are trying to solve a present problem or rehearsing a possible future one.",
+"Some days require adjusting the plan rather than increasing the effort.",
+"You can leave room for uncertainty while making the best decision available to you now.",
+"If something matters to you, you can approach it gradually rather than demanding an immediate resolution.",
+"There is no requirement to feel a particular way before beginning the next small task."
+];
+const key='dn.reflections.v1',panel=document.querySelector('#panel'),disabled=document.querySelector('#disabled'),notice=document.querySelector('#notice');let state={seen:[],last:-1,disabled:false,history:[]};try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.seen)&&Array.isArray(saved.history))state={...state,...saved,seen:[...new Set(saved.seen.filter(i=>Number.isInteger(i)&&i>=0&&i<reflections.length))]}}catch{}function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{notice.textContent='Browser storage unavailable; preferences and history may not persist.'}}let current=-1;function openReflection(settings=false){disabled.checked=!!state.disabled;notice.textContent='';if(settings){current=-1;document.querySelector('#heading').textContent='Reflection settings';document.querySelector('#reflection').textContent='Choose whether a reflection appears when you open Dumper Neural.';document.querySelector('#count').textContent='';}else{if(state.seen.length===reflections.length)state.seen=[];let pool=reflections.map((_,i)=>i).filter(i=>!state.seen.includes(i));if(pool.length>1)pool=pool.filter(i=>i!==state.last);current=pool[Math.floor(Math.random()*pool.length)];state.seen.push(current);state.last=current;state.history.push({id:current,shownAt:new Date().toISOString()});save();document.querySelector('#heading').textContent='A moment before you begin.';document.querySelector('#reflection').textContent=reflections[current];document.querySelector('#count').textContent=state.seen.length+' / '+reflections.length+' in this cycle';}panel.showModal();}function closeReflection(action){state.disabled=disabled.checked;if(current>=0){state.history[state.history.length-1].action=action;}save();panel.close();current=-1;document.querySelector('#settings').focus()}disabled.addEventListener('change',()=>{state.disabled=disabled.checked;save()});document.querySelector('#continue').onclick=()=>closeReflection('continue');document.querySelector('#skip').onclick=()=>closeReflection('skip');panel.addEventListener('cancel',e=>{e.preventDefault();closeReflection('skip')});document.querySelector('#settings').onclick=()=>openReflection(true);if(!state.disabled)openReflection();
+</script></body></html>
