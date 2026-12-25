@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIRSPACE / Dumper Neural</title>
+<style>
+*{box-sizing:border-box}body{background:#111211;color:#e8e8e2;margin:auto;width:92%;max-width:1400px;font:16px/1.45 Arial,sans-serif}
+header,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{padding:16px 0;border-bottom:1px solid #464944}
+.brand{font-weight:900;letter-spacing:-.04em}.brand svg{width:32px}
+a,label,footer,.row,button{font: bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:.06em}
+a{color:inherit}main{display:grid;grid-template-columns:38% 56%;justify-content:space-between;align-items:center;min-height:calc(100svh - 130px);padding:20px 0}
+h1{font-size:min(7.7vw,116px);line-height:.95;letter-spacing:-.085em;margin:20px 0;font-weight:900}
+h1 span{color:#a9aaa4}p,footer,label{color:#b5bab5}label{display:block;margin:16px 0}
+select,button{cursor:pointer;padding:13px;border:1px solid #535953;color:inherit;background:#191c19}
+select{display:block;width:100%;font:bold 17px Arial;color:#e8e8e2;margin-top:6px;border-left:4px solid #387bff}
+button:hover,:focus-visible{outline:2px solid #598fff}
+#action{width:100%;background:#e8e8e2;color:#111211;font:bold 18px Arial;letter-spacing:-.03em;margin-top:16px}
+#action:disabled,button:disabled{opacity:.55;cursor:default}
+#controls button{flex:1;margin-top:10px}
+#scope{position:relative;width:min(100%,72svh);margin:auto;background:#121819}
+canvas{width:100%;display:block}#planes{position:absolute;inset:0}
+#planes button{position:absolute;transform:translate(-50%,-50%);width:13%;aspect-ratio:1;border:0;background:none;padding:0;border-radius:50%;touch-action:manipulation}
+#planes button:hover,#planes button:focus-visible{outline:1px dashed white}
+#panel{border-block:1px solid #545b58;padding:12px 0}
+#phase,#clock{color:#87b0ff}#hint{min-height:3em}#bar{height:3px;background:#387bff;transform-origin:left}
+[hidden]{display:none!important}
+@media(max-width:760px){main{display:flex;flex-direction:column;align-items:stretch;gap:16px;min-height:0}h1{font-size:15vw;margin:10px 0}header{font-size:13px}#scope{width:min(100%,48svh)}body.play #panel{order:-1}body.play h1,body.play #tag{display:none}#hint{margin:6px 0;min-height:0}footer,.row,a{font-size:10px}#action{margin-top:8px}body.play main{justify-content:flex-start}}
+</style>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#e8e8e2" d="M2 2H15L38 25V38H25L2 15ZM25 2H38V15L15 38H2V25L13 14L20 21L9 32H12L32 12V9L25 16L18 9Z"/></svg>DUMPER / NEURAL</div><a href="index.html">↖ Menu</a></header><main>
+<section>
+<div id="tag" class="row">02 / Multiple-object tracking</div>
+<h1>AIR<span>SPACE</span></h1>
+<div id="setup">
+<p>Remember the blue aircraft. Follow them as they turn white and cross paths. Pick them out when traffic stops.</p>
+<label>Mode<select id="mode"><option>Standard Training</option><option>Endless Challenge</option><option>Relaxed Practice</option></select></label>
+<label>Difficulty<select id="level"><option>Easy</option><option>Medium</option><option>Hard</option><option>Extremely Hard</option></select></label>
+</div>
+<p id="hint" aria-live="polite"></p>
+<div class="row"><span id="score"></span><span id="best"></span></div>
+<button id="action"></button>
+<div id="controls" class="row" hidden><button id="pause">Pause</button><button id="restart">Restart</button><button id="settings">Setup</button></div>
+</section>
+<section id="panel">
+<div class="row"><span id="phase"></span><span id="clock"></span></div>
+<div id="scope"><canvas width="900" height="900" aria-label="Aircraft radar"></canvas><div id="planes"></div></div>
+<div id="bar"></div>
+<div class="row"><span id="traffic"></span><span id="targets"></span></div>
+</section>
+</main>
+<footer><span>Dumper Network / 04</span><span>Visual attention · Dynamic tracking</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ctx=document.querySelector('canvas').getContext('2d');
+const profiles=[[5,2,6,2],[8,3,10,4],[12,4,15,7],[16,5,20,12]];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tau=2*Math.PI, plane=new Path2D('M18 0 Q17 -3 5 -3 L-4 -15 L-7 -15 L-4 -3 L-12 -2 L-16 -6 L-18 -6 L-16 0 L-18 6 L-16 6 L-12 2 L-4 3 L-7 15 L-4 15 L5 3 Q17 3 18 0');
+let count,goal,seconds,legs,mode,key,record,round,points,paths,targets,picks,phase,paused,elapsed,last,frame,ended;
+const modes=['Five rounds. Each correct aircraft earns one point.','Keep going until you miss a target. One point per correct aircraft.','Study at your own pace. Each round scores separately.'];
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+// Separate fixes at each waypoint so every final aircraft has its own hit area.
+function fixes(){
+ const list=[];
+ while(list.length<count){
+  const a=Math.random()*tau,r=Math.sqrt(Math.random())*383;
+  const p={x:450+r*Math.cos(a),y:450+r*Math.sin(a)};
+  if(list.every(q=>distance(p,q)>125))list.push(p);
+ }
+ return list;
+}
+function route(){
+ paths=[fixes()];
+ for(let i=1;i<=legs;i++){
+  const next=fixes(),prev=paths[i-1];
+  for(let j=0;j<count;j++){
+   if(distance(next[j],prev[j])<190){
+    const k=next.findIndex((p,n)=>n>j&&distance(p,prev[j])>230&&distance(next[j],prev[n])>190);
+    if(k>=0)[next[j],next[k]]=[next[k],next[j]];
+   }
+  }
+  paths.push(next);
+ }
+ targets=new Set();
+ while(targets.size<goal)targets.add(Math.floor(Math.random()*count));
+ picks=new Set();
+}
+// Smooth headings across random fixes with quadratic Bezier segments.
+function position(i,t){
+ const j=Math.min(legs-1,Math.floor(t)),u=t-j,v=1-u;
+ const a=paths[j][i],b=paths[j+1][i];
+ function component(k){
+  const start=j?(paths[j-1][i][k]+a[k])/2:a[k];
+  const end=j===legs-1?b[k]:(a[k]+b[k])/2;
+  const control=j?a[k]:(a[k]*2+b[k])/3;
+  return [v*v*start+2*u*v*control+u*u*end,v*(control-start)+u*(end-control)];
+ }
+ const [x,dx]=component('x'),[y,dy]=component('y');
+ return {x,y,angle:Math.atan2(dy,dx)};
+}
+const base=document.createElement('canvas');
+base.width=base.height=900;
+const g=base.getContext('2d');
+g.translate(450,450);
+g.strokeStyle='#374549';g.fillStyle='#94a3a3';g.font='17px monospace';g.textAlign='center';
+for(let i=0;i<120;i++){
+ g.beginPath();g.moveTo(0,-410);g.lineTo(0,i%5?-416:-425);g.stroke();
+ if(i%10===0)g.fillText(String(i*3).padStart(3,'0'),0,-430);
+ g.rotate(tau/120);
+}
+for(let r=102;r<=408;r+=102){g.beginPath();g.arc(0,0,r,0,tau);g.stroke()}
+g.setLineDash([5,9]);
+for(let i=0;i<8;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,408);g.stroke();g.rotate(tau/8)}
+function draw(){
+ ctx.clearRect(0,0,900,900);ctx.drawImage(base,0,0);
+ if(paused)return;
+ if(phase==='Track'&&!reduced){
+  ctx.save();ctx.translate(450,450);ctx.rotate(elapsed*.85);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,408,-.33,0);ctx.fillStyle='#387bff12';ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(408,0);ctx.strokeStyle='#387bff99';ctx.stroke();ctx.restore();
+ }
+ const t=phase==='Track'?elapsed/seconds*legs:['Identify','Results'].includes(phase)?legs:0;
+ for(let i=0;i<count;i++){
+  const p=position(i,t),marked=picks.has(i),target=targets.has(i),review=phase==='Results';
+  const color=review&&marked&&!target?'#ff987c':review&&target&&!marked?'#ffda83':marked||target&&phase==='Remember'?'#619aff':'#e8e8e2';
+  ctx.save();ctx.translate(p.x,p.y);ctx.strokeStyle=ctx.fillStyle=color;
+  if(color!=='#e8e8e2'){
+   ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,37,0,tau);ctx.stroke();
+   if(review){ctx.font='bold 24px monospace';ctx.fillText(!target?'×':marked?'✓':'?',26,-28)}
+  }
+  ctx.rotate(p.angle);ctx.scale(1.42,1.42);ctx.fill(plane);ctx.restore();
+ }
+}
+function setup(){
+ cancelAnimationFrame(frame);
+ [count,goal,seconds,legs]=profiles[$('level').selectedIndex];
+ mode=$('mode').selectedIndex;
+ key='dn.airspace.v1.'+mode+'.'+$('level').selectedIndex;
+ try{record=Number(localStorage.getItem(key))||0}catch{record=0}
+ round=points=0;paused=false;route();show('Ready');
+}
+function show(next){
+ phase=next;elapsed=0;render();
+ if(next==='Track'||next==='Remember'&&mode!==2){last=performance.now();frame=requestAnimationFrame(tick)}
+}
+function tick(now){
+ elapsed+=Math.max(0,now-last)/1000;last=now;
+ const duration=phase==='Track'?seconds:3;
+ if(elapsed>=duration){show(phase==='Track'?'Identify':'Track');return}
+ $('clock').textContent=(duration-elapsed).toFixed(1)+' s';
+ $('bar').style.transform='scaleX('+(1-elapsed/duration)+')';
+ draw();frame=requestAnimationFrame(tick);
+}
+function render(){
+ const ready=phase==='Ready',result=phase==='Results',select=phase==='Identify';
+ document.body.classList.toggle('play',!ready);
+ $('setup').hidden=!ready;$('controls').hidden=ready;$('pause').disabled=result;
+ $('pause').textContent=paused?'Resume':'Pause';
+ $('phase').textContent=paused?'Paused':(ready?'Sector / 02':'R'+round)+' — '+phase;
+ $('clock').textContent=paused?'—':select?picks.size+' / '+goal:result?accuracy+'% accuracy':seconds+' s';
+ $('bar').style.transform='none';
+ $('traffic').textContent=count+' aircraft';$('targets').textContent=goal+' targets';
+ $('score').textContent=ready?'Tracking / '+seconds+' s':'Score / '+points;
+ $('best').textContent='Best / '+record;
+ $('hint').textContent=paused?'Radar hidden. Resume when ready.':({
+ Ready:modes[mode],Remember:'Memorise the '+goal+' blue aircraft.',Track:'Follow the original targets.',Identify:'Select '+goal+' aircraft. Tap again to deselect.',Results:summary
+ })[phase];
+ $('action').textContent=({Ready:'Start tracking →',Remember:mode===2?'Begin movement →':'Memorise',Track:'Tracking…',Identify:'Confirm selection',Results:ended?'Play again →':'Next round →'})[phase];
+ $('action').disabled=paused||phase==='Track'||phase==='Remember'&&mode!==2||select&&picks.size!==goal;
+ const layer=$('planes');layer.replaceChildren();
+ if(select&&!paused)paths[legs].forEach((p,i)=>{
+  const b=document.createElement('button');
+  b.style.left=p.x/9+'%';b.style.top=p.y/9+'%';
+  b.setAttribute('aria-label','Aircraft '+(i+1));b.setAttribute('aria-pressed',picks.has(i));
+  b.onclick=()=>{
+   if(picks.has(i))picks.delete(i);else if(picks.size<goal)picks.add(i);
+   b.setAttribute('aria-pressed',picks.has(i));$('clock').textContent=picks.size+' / '+goal;
+   $('action').disabled=picks.size!==goal;draw();
+  };
+  layer.append(b);
+ });
+ draw();
+}
+let accuracy,summary;
+function start(reset){
+ cancelAnimationFrame(frame);paused=false;
+ if(reset){round=0;points=0}
+ if(mode===2)points=0;
+ round++;route();show('Remember');
+}
+$('action').onclick=()=>{
+ if(phase==='Remember')return show('Track');
+ if(phase!=='Identify')return start(phase==='Ready'||ended);
+ const hits=[...picks].filter(i=>targets.has(i)).length;
+ points+=hits;accuracy=Math.round(100*hits/goal);
+ ended=mode===0&&round===5||mode===1&&hits<goal;
+ summary=(ended?'Session complete. ':'')+hits+' correct ✓ · '+(goal-hits)+' incorrect × · '+(goal-hits)+' missed ?';
+ try{
+ record=Math.max(record,points,Number(localStorage.getItem(key))||0);
+ localStorage.setItem(key,record);
+ }catch{summary+=' Storage unavailable.'}
+ show('Results');
+};
+$('pause').onclick=()=>{
+ paused=!paused;cancelAnimationFrame(frame);render();
+ if(!paused&&(phase==='Track'||phase==='Remember'&&mode!==2)){last=performance.now();frame=requestAnimationFrame(tick)}
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&!paused&&!['Ready','Results'].includes(phase))$('pause').click();
+});
+$('mode').onchange=$('level').onchange=$('settings').onclick=setup;
+$('restart').onclick=()=>start(true);
+setup();
+</script></html>
